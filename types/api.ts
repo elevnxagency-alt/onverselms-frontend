@@ -1,0 +1,204 @@
+export type StudentStatus = 'ACTIVE' | 'ON_HOLD' | 'DROPPED';
+export type DisplayStatus = 'PAID' | 'PENDING' | 'ON_HOLD' | 'DROPPED';
+export type PaymentType = 'BOOKING' | 'INSTALLMENT' | 'REFUND';
+
+export interface User {
+  id: string;
+  username: string;
+  displayName?: string;
+  active: boolean;
+  createdAt?: string;
+}
+
+export interface Payment {
+  _id: string;
+  student: string;
+  type: PaymentType;
+  amount: number;
+  paidOn?: string | null;
+  installmentNo?: number;
+  full?: boolean;
+  note?: string;
+}
+
+export interface Student {
+  _id: string;
+  code: string;
+  name: string;
+  phone?: string;
+  totalFee: number;
+  closer?: string;
+  status: StudentStatus;
+  statusNote?: string;
+  droppedOn?: string | null;
+  remark?: string;
+  fullName?: string;
+  altPhone?: string;
+  email?: string;
+  dob?: string | null;
+  address?: string;
+  guardianName?: string;
+  guardianRelation?: string;
+  guardianPhone?: string;
+  education?: string;
+  careerGoal?: string;
+  source?: string;
+  registeredOn?: string | null;
+}
+
+export interface StudentSummary {
+  booking: number;
+  inst: number;
+  refund: number;
+  paid: number;
+  balance: number;
+  bookingPaid: boolean;
+  installmentStarted: boolean;
+  instCount: number;
+  lastPaidOn: string | null;
+  displayStatus: DisplayStatus;
+}
+
+export type StudentRow = Student & StudentSummary;
+export interface StudentDetail extends StudentRow {
+  payments: Payment[];
+}
+export interface StudentsResponse {
+  rows: StudentRow[];
+  closers: string[];
+}
+
+export type PlanKey = 'ONE_TIME' | 'INSTALLMENT' | 'ADVANCE' | 'DISCONTINUED' | 'OTHER';
+
+export interface PlanRow {
+  key: PlanKey;
+  label: string;
+  committed: number;
+  collected: number;
+  balance: number;
+  /** collected / committed, or null when nobody is in the plan */
+  realization: number | null;
+  students: number;
+}
+
+export interface CloserRow {
+  name: string;
+  students: number;
+  contracted: number;
+  collected: number;
+  balance: number;
+  efficiency: number | null;
+  incentiveDue: number;
+  incentiveGiven: number;
+  remarks: string[];
+  pendingAccounts: number;
+}
+
+export interface QueueRow {
+  _id: string;
+  code: string;
+  name: string;
+  phone?: string;
+  closer?: string;
+  fee: number;
+  paid: number;
+  balance: number;
+  status: DisplayStatus;
+  lastPaidOn: string | null;
+}
+
+export interface Dashboard {
+  kpis: {
+    students: number;
+    quit: number;
+    contracted: number;
+    collected: number;
+    pending: number;
+    pendingAccounts: number;
+    collectionRate: number;
+    bookingsTotal: number;
+    bookingsCount: number;
+  };
+  plans: PlanRow[];
+  pipeline: { committed: number; collected: number; balance: number; students: number; realization: number | null };
+  closers: CloserRow[];
+  team: {
+    students: number;
+    contracted: number;
+    collected: number;
+    balance: number;
+    incentiveDue: number;
+    incentiveGiven: number;
+    efficiency: number | null;
+  };
+  queue: QueueRow[];
+  collected: number;
+  booking: number;
+  installments: number;
+  refunds: number;
+  pending: number;
+  undated: number;
+  students: number;
+  counts: Record<DisplayStatus, number>;
+  byMonth: { month: string; amount: number }[];
+  recent: { _id: string; type: PaymentType; amount: number; paidOn: string; studentId: string; studentName?: string }[];
+}
+
+export interface IncentiveEntry {
+  _id: string;
+  closer: string;
+  period?: string;
+  bookingIncentive: number;
+  fullIncentive: number;
+  actualNeed: number;
+  given: number;
+  extra: number;
+  remark?: string;
+}
+
+export interface CloserOverview {
+  closer: string;
+  studentsClosed: number;
+  bookingPaidCount: number;
+  installmentStartedCount: number;
+  entries: IncentiveEntry[];
+  totalNeed: number;
+  totalGiven: number;
+}
+
+export interface AuditEntry {
+  _id: string;
+  username?: string;
+  action: string;
+  summary?: string;
+  ip?: string;
+  userAgent?: string;
+  createdAt: string;
+  changes?: Record<string, { from?: unknown; to?: unknown } | unknown>;
+}
+export interface AuditPage {
+  rows: AuditEntry[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface ImportReportRow {
+  line: number;
+  name: string;
+  code: string;
+  outcome: 'ok' | 'skipped' | 'error' | 'new';
+  message: string;
+  paid?: number;
+  payments?: number;
+}
+export interface ImportResult {
+  committed: boolean;
+  created: number;
+  updated: number;
+  ok: number;
+  added: number;
+  skipped: number;
+  errors: number;
+  report: ImportReportRow[];
+}
