@@ -34,6 +34,7 @@ export default function Hero({ d }: { d: Dashboard }) {
         <header className="ov-head in" style={{ '--i': 1 } as React.CSSProperties}>
           <div>
             <h1>Fee collection</h1>
+            <p>Where every rupee of the current batch stands, by plan and by closer, as of {today}.</p>
           </div>
           <a className="btn btn-primary" href="#queue">Open follow-up queue</a>
         </header>

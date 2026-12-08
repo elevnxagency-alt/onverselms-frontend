@@ -5,6 +5,8 @@ import { useParams } from 'next/navigation';
 import { api, errMsg } from '@/lib/api';
 import { day, inr } from '@/lib/format';
 import { Empty, StatusPill } from '@/components/ui';
+import { useMe } from '@/components/layout/MeContext';
+import { canEdit } from '@/lib/roles';
 import StudentForm from '@/components/students/StudentForm';
 import PaymentForm from '@/components/students/PaymentForm';
 import DropModal from '@/components/students/DropModal';
@@ -19,6 +21,7 @@ const TYPE: Record<PaymentType, string> = { BOOKING: 'booking fee', INSTALLMENT:
 
 export default function FeeRecord() {
   const { id } = useParams<{ id: string }>();
+  const admin = canEdit(useMe()?.role);
   const [s, setS] = useState<StudentDetail | null>(null);
   const [pay, setPay] = useState<Payment | 'new' | null>(null);
   const [editing, setEditing] = useState(false);
@@ -62,21 +65,24 @@ export default function FeeRecord() {
             <span><b>{s.code}</b>Student ID</span>
             <span><b>{s.phone || 'Not added'}</b>Phone</span>
             <span><b>{s.closer || 'None'}</b>Closer</span>
+            <span><b>{s.branch || 'None'}</b>Branch</span>
             <span><b><StatusPill s={s.displayStatus} /></b>Status</span>
             <span><b><Link href={`/students/${s._id}`} className="btn-danger-text">Student details</Link></b>Profile</span>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <button className="btn" onClick={() => setEditing(true)}>Edit fee details</button>
-          {dropped ? (
-            <button className="btn" onClick={reinstate}>Reinstate</button>
-          ) : (
-            <>
-              <button className="btn btn-drop" onClick={() => setDropping(true)}>Drop out</button>
-              <button className="btn btn-primary" onClick={() => setPay('new')}>Add payment</button>
-            </>
-          )}
-        </div>
+        {admin && (
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <button className="btn" onClick={() => setEditing(true)}>Edit fee details</button>
+            {dropped ? (
+              <button className="btn" onClick={reinstate}>Reinstate</button>
+            ) : (
+              <>
+                <button className="btn btn-drop" onClick={() => setDropping(true)}>Drop out</button>
+                <button className="btn btn-primary" onClick={() => setPay('new')}>Add payment</button>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       {toast && <p className="err" role="status">{toast}</p>}
@@ -98,10 +104,10 @@ export default function FeeRecord() {
       {s.remark && !(dropped && s.remark === s.statusNote) && <div className="note"><p>{s.remark}</p></div>}
 
       <h2 className="h-sec" style={{ marginTop: 48 }}>Payments</h2>
-      {s.payments.length === 0 ? <Empty>No payments yet. Use Add payment to take the booking fee.</Empty> : (
+      {s.payments.length === 0 ? <Empty>{admin ? 'No payments yet. Use Add payment to take the booking fee.' : 'No payments yet.'}</Empty> : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Date</th><th>Type</th><th>Note</th><th className="r">Amount</th><th /></tr></thead>
+            <thead><tr><th>Date</th><th>Type</th><th>Note</th><th className="r">Amount</th>{admin && <th />}</tr></thead>
             <tbody>
               {s.payments.map((p) => (
                 <tr key={p._id}>
@@ -109,17 +115,19 @@ export default function FeeRecord() {
                   <td>{label(p)}</td>
                   <td className="muted">{p.note}</td>
                   <td className="r num">{p.type === 'REFUND' ? '-' : ''}{inr(p.amount)}</td>
-                  <td className="r" style={{ whiteSpace: 'nowrap' }}>
-                    <button className="btn btn-quiet" onClick={() => setPay(p)}>Edit</button>
-                    <button className="btn btn-quiet" onClick={() => remove(p)}>Remove</button>
-                  </td>
+                  {admin && (
+                    <td className="r" style={{ whiteSpace: 'nowrap' }}>
+                      <button className="btn btn-quiet" onClick={() => setPay(p)}>Edit</button>
+                      <button className="btn btn-quiet" onClick={() => remove(p)}>Remove</button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      {pay && (
+      {admin && pay && (
         <PaymentForm
           studentId={s._id}
           student={{ name: s.name, code: s.code, totalFee: s.totalFee, paid: s.paid, balance: s.balance, bookingPaid: s.bookingPaid }}
@@ -128,8 +136,8 @@ export default function FeeRecord() {
           onSaved={(m) => { setPay(null); say(m); load(); }}
         />
       )}
-      {dropping && <DropModal student={s} onClose={() => setDropping(false)} onDone={(m) => { setDropping(false); say(m); load(); }} />}
-      {editing && <StudentForm student={s} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} />}
+      {admin && dropping && <DropModal student={s} onClose={() => setDropping(false)} onDone={(m) => { setDropping(false); say(m); load(); }} />}
+      {admin && editing && <StudentForm student={s} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); load(); }} />}
     </>
   );
 }

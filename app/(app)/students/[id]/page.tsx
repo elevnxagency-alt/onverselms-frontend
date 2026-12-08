@@ -5,6 +5,8 @@ import { useParams } from 'next/navigation';
 import { api, errMsg } from '@/lib/api';
 import { age, day, dob, inr } from '@/lib/format';
 import { EnrolPill, StatusPill } from '@/components/ui';
+import { useMe } from '@/components/layout/MeContext';
+import { canEdit } from '@/lib/roles';
 import ProfileForm from '@/components/students/ProfileForm';
 import DropModal from '@/components/students/DropModal';
 import type { StudentDetail } from '@/types/api';
@@ -16,6 +18,7 @@ const Item = ({ k, children, wide }: { k: string; children?: ReactNode; wide?: b
 
 export default function StudentProfile() {
   const { id } = useParams<{ id: string }>();
+  const admin = canEdit(useMe()?.role);
   const [s, setS] = useState<StudentDetail | null>(null);
   const [editing, setEditing] = useState(false);
   const [dropping, setDropping] = useState(false);
@@ -50,13 +53,14 @@ export default function StudentProfile() {
             <span><b>{s.code}</b>Student ID</span>
             <span><b><EnrolPill s={s.status} /></b>Enrolment</span>
             <span><b>{s.closer || 'None'}</b>Closer</span>
+            <span><b>{s.branch || 'None'}</b>Branch</span>
             {years !== null && <span><b>{years}</b>Age</span>}
           </div>
         </div>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <Link href={`/fees/${s._id}`} className="btn">Fee record</Link>
-          {dropped ? <button className="btn" onClick={reinstate}>Reinstate</button> : <button className="btn btn-drop" onClick={() => setDropping(true)}>Drop out</button>}
-          <button className="btn btn-primary" onClick={() => setEditing(true)}>Edit details</button>
+          {admin && (dropped ? <button className="btn" onClick={reinstate}>Reinstate</button> : <button className="btn btn-drop" onClick={() => setDropping(true)}>Drop out</button>)}
+          {admin && <button className="btn btn-primary" onClick={() => setEditing(true)}>Edit details</button>}
         </div>
       </div>
 
@@ -108,8 +112,8 @@ export default function StudentProfile() {
         <p><StatusPill s={s.displayStatus} /> <Link href={`/fees/${s._id}`} className="btn-danger-text" style={{ marginLeft: 12 }}>See payments</Link></p>
       </section>
 
-      {editing && <ProfileForm student={s} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); say('Details saved.'); load(); }} />}
-      {dropping && <DropModal student={s} onClose={() => setDropping(false)} onDone={(m) => { setDropping(false); say(m); load(); }} />}
+      {admin && editing && <ProfileForm student={s} onClose={() => setEditing(false)} onSaved={() => { setEditing(false); say('Details saved.'); load(); }} />}
+      {admin && dropping && <DropModal student={s} onClose={() => setDropping(false)} onDone={(m) => { setDropping(false); say(m); load(); }} />}
     </>
   );
 }

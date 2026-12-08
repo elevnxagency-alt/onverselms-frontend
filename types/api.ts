@@ -2,11 +2,20 @@ export type StudentStatus = 'ACTIVE' | 'ON_HOLD' | 'DROPPED';
 export type DisplayStatus = 'PAID' | 'PENDING' | 'ON_HOLD' | 'DROPPED';
 export type PaymentType = 'BOOKING' | 'INSTALLMENT' | 'REFUND';
 
+export type Role = 'SUPERADMIN' | 'COUNSELLOR' | 'TUTOR' | 'MEDIA' | 'STUDENT';
+
 export interface User {
   id: string;
   username: string;
   displayName?: string;
   active: boolean;
+  role: Role;
+  /** Counsellors and tutors only. */
+  branch?: string;
+  /** Student accounts: the fee record they belong to. */
+  studentId?: string;
+  studentName?: string;
+  studentCode?: string;
   createdAt?: string;
 }
 
@@ -32,6 +41,7 @@ export interface Student {
   statusNote?: string;
   droppedOn?: string | null;
   remark?: string;
+  branch?: string;
   fullName?: string;
   altPhone?: string;
   email?: string;
@@ -66,6 +76,39 @@ export interface StudentDetail extends StudentRow {
 export interface StudentsResponse {
   rows: StudentRow[];
   closers: string[];
+  branches: string[];
+}
+
+/** What a student account gets back about itself. */
+export interface MyFees {
+  code: string;
+  name: string;
+  branch?: string;
+  status: DisplayStatus;
+  totalFee: number;
+  booking: number;
+  inst: number;
+  refund: number;
+  paid: number;
+  balance: number;
+  payments: { _id: string; type: PaymentType; amount: number; paidOn?: string | null; installmentNo?: number; full?: boolean }[];
+}
+
+export type ContentPlatform = 'INSTAGRAM' | 'YOUTUBE' | 'FACEBOOK' | 'LINKEDIN' | 'WHATSAPP' | 'OTHER';
+export type ContentFormat = 'REEL' | 'POST' | 'CAROUSEL' | 'STORY' | 'VIDEO' | 'OTHER';
+export type ContentStatus = 'IDEA' | 'PLANNED' | 'IN_PRODUCTION' | 'SCHEDULED' | 'PUBLISHED';
+
+export interface ContentItem {
+  _id: string;
+  title: string;
+  platform: ContentPlatform;
+  format: ContentFormat;
+  status: ContentStatus;
+  /** A calendar day at UTC midnight, or missing for an idea with no slot yet. */
+  scheduledFor?: string | null;
+  owner?: string;
+  notes?: string;
+  link?: string;
 }
 
 export type PlanKey = 'ONE_TIME' | 'INSTALLMENT' | 'ADVANCE' | 'DISCONTINUED' | 'OTHER';

@@ -1,5 +1,5 @@
 'use client';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { api, errMsg } from '@/lib/api';
 import { Field, Modal } from '@/components/ui';
 import type { Student } from '@/types/api';
@@ -29,11 +29,14 @@ export default function ProfileForm({ student, closers = [], onClose, onSaved }:
     education: student?.education ?? '',
     careerGoal: student?.careerGoal ?? '',
     source: student?.source ?? '',
+    branch: student?.branch ?? '',
     totalFee: 51000 as number | string,
     closer: '',
   });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [branches, setBranches] = useState<string[]>([]);
+  useEffect(() => { api<string[]>('/branches').then(setBranches).catch(() => {}); }, []);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
   async function save(e: FormEvent) {
@@ -79,7 +82,13 @@ export default function ProfileForm({ student, closers = [], onClose, onSaved }:
             <datalist id="src">{SOURCES.map((x) => <option key={x} value={x} />)}</datalist>
           </Field>
         </div>
-        <Field label="Career goal"><input value={f.careerGoal} onChange={set('careerGoal')} /></Field>
+        <div className="row2">
+          <Field label="Career goal"><input value={f.careerGoal} onChange={set('careerGoal')} /></Field>
+          <Field label="Branch">
+            <input list="branches" value={f.branch} onChange={set('branch')} placeholder="Counsellors and tutors see their own branch" />
+            <datalist id="branches">{branches.map((b) => <option key={b} value={b} />)}</datalist>
+          </Field>
+        </div>
         {adding && (
           <div className="row2">
             <Field label="Total fee in rupees"><input type="number" min="0" value={f.totalFee} onChange={set('totalFee')} /></Field>

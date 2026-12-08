@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { api, errMsg, session } from '@/lib/api';
 import Logo from '@/components/layout/Logo';
 import { Field } from '@/components/ui';
+import { homeFor } from '@/lib/roles';
 import type { User } from '@/types/api';
 
 export default function Login() {
@@ -19,7 +20,7 @@ export default function Login() {
     try {
       const r = await api<{ token: string; user: User }>('/auth/login', { method: 'POST', body: f });
       session.set(r.token);
-      router.replace('/');
+      router.replace(homeFor(r.user.role));
     } catch (x) {
       setErr(errMsg(x));
       setBusy(false);
