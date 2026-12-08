@@ -245,3 +245,41 @@ export interface ImportResult {
   errors: number;
   report: ImportReportRow[];
 }
+
+export type AccountType = 'INCOME' | 'EXPENSE';
+
+export interface AccountEntry {
+  _id: string;
+  date: string | null;
+  details: string;
+  category: string;
+  amount: number;
+  type: AccountType;
+  /** Running balance after this row, oldest first. */
+  balance: number;
+}
+
+export interface AccountCategoryTotal {
+  category: string;
+  income: number;
+  expense: number;
+  net: number;
+  count: number;
+}
+
+export interface AccountsOverview {
+  categories: string[];
+  summary: { income: number; investments: number; expenses: number; balance: number; byCategory: AccountCategoryTotal[] };
+  entries: AccountEntry[];
+  kadamToPsyra: { items: { _id: string; details: string; amount: number }[]; total: number };
+}
+
+export interface AccountImportResult {
+  committed: boolean;
+  created: number;
+  ok: number;
+  skipped: number;
+  errors: number;
+  totals: { income: number; investments: number; expenses: number };
+  report: { line: number; details: string; outcome: 'ok' | 'skipped' | 'error'; message?: string }[];
+}

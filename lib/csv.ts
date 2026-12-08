@@ -42,3 +42,13 @@ export function downloadTemplate() {
   ];
   downloadCsv('onverse-students-template.csv', [TEMPLATE_HEADERS, ...ex].map((r) => r.join(',')).join('\n'));
 }
+
+export function downloadAccountsTemplate() {
+  const rows = [
+    ['Date', 'Details', 'Category', 'Amount', 'Type'],
+    ['2026-06-18', 'Investment Unais', 'Investment', '69000', 'Income'],
+    ['', 'Meta ads', 'Marketing', '2000', 'Expense'],
+    ['2026-09-04', 'Rent', 'Rent', '30000', 'Expense'],
+  ];
+  downloadCsv('onverse-accounts-template.csv', rows.map((r) => r.join(',')).join('\n'));
+}

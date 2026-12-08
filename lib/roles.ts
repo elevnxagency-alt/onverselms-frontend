@@ -21,7 +21,7 @@ const STAFF_FEES = ['/students', '/fees'];
 
 /** Where each role may go. The server enforces the same rules; this only keeps people off screens that would error. */
 const OPEN: Record<Role, string[]> = {
-  SUPERADMIN: ['/', '/students', '/fees', '/content', '/incentives', '/audit', '/team'],
+  SUPERADMIN: ['/', '/students', '/fees', '/content', '/incentives', '/accounts', '/audit', '/team'],
   COUNSELLOR: STAFF_FEES,
   TUTOR: STAFF_FEES,
   MEDIA: ['/content'],
@@ -34,6 +34,7 @@ export const NAV: [string, string][] = [
   ['/fees', 'Fee collection'],
   ['/content', 'Content calendar'],
   ['/incentives', 'Incentives'],
+  ['/accounts', 'Accounts'],
   ['/audit', 'Audit log'],
   ['/team', 'Team'],
 ];
