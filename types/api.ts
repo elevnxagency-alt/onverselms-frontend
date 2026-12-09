@@ -283,3 +283,69 @@ export interface AccountImportResult {
   totals: { income: number; investments: number; expenses: number };
   report: { line: number; details: string; outcome: 'ok' | 'skipped' | 'error'; message?: string }[];
 }
+
+export type FormFieldType =
+  | 'TEXT' | 'TEXTAREA' | 'EMAIL' | 'PHONE' | 'NUMBER' | 'DATE' | 'SELECT' | 'RADIO' | 'CHECKBOXES' | 'BRANCH';
+
+export interface FormField {
+  /** Stable id. Answers are stored under it, so renaming a question never loses them. */
+  key: string;
+  label: string;
+  type: FormFieldType;
+  required: boolean;
+  options: string[];
+  placeholder?: string;
+  help?: string;
+}
+
+export interface FormDef {
+  _id: string;
+  title: string;
+  description?: string;
+  /** The public link is /f/<slug>. */
+  slug: string;
+  open: boolean;
+  successMessage?: string;
+  /** Empty: a form for every branch. */
+  branch?: string;
+  /** "ADMISSION" for the built-in first form, which cannot be deleted. */
+  system?: string;
+  fields: FormField[];
+  /** Whether the signed-in user may edit or delete it. */
+  manage: boolean;
+  createdAt?: string;
+}
+
+export interface FormListItem extends FormDef {
+  responseCount: number;
+  lastResponseAt: string | null;
+}
+
+export interface FormAnswer {
+  key: string;
+  /** The question as it was worded when this person answered. */
+  label: string;
+  type: FormFieldType;
+  value: string | string[];
+}
+
+export interface FormResponseRow {
+  _id: string;
+  branch?: string;
+  createdAt: string;
+  answers: FormAnswer[];
+}
+
+export interface FormResponses {
+  form: FormDef;
+  rows: FormResponseRow[];
+}
+
+/** What the public page gets. BRANCH questions arrive with their options already filled in. */
+export interface PublicForm {
+  title: string;
+  description?: string;
+  open: boolean;
+  successMessage?: string;
+  fields: FormField[];
+}
