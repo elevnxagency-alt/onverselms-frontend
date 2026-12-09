@@ -13,7 +13,8 @@ const ACTIONS = [
   'PAYMENT_ADD', 'PAYMENT_EDIT', 'PAYMENT_DELETE',
   'INCENTIVE_ADD', 'INCENTIVE_EDIT', 'INCENTIVE_DELETE',
   'ACCOUNT_ADD', 'ACCOUNT_EDIT', 'ACCOUNT_DELETE', 'ACCOUNT_IMPORT',
-  'KADAM_ADD', 'KADAM_EDIT', 'KADAM_DELETE', 'IMPORT',
+  'KADAM_ADD', 'KADAM_EDIT', 'KADAM_DELETE',
+  'FORM_CREATE', 'FORM_EDIT', 'FORM_DELETE', 'FORM_RESPONSE_DELETE', 'IMPORT',
 ];
 const label = (a: string) => a.charAt(0) + a.slice(1).toLowerCase().replace(/_/g, ' ');
 const device = (ua = '') => {
