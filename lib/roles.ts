@@ -17,11 +17,11 @@ export const hasBranch = (r?: Role) => r === 'COUNSELLOR' || r === 'TUTOR';
 /** Superadmins are the only ones who can change anything on students and fees. */
 export const canEdit = (r?: Role) => r === 'SUPERADMIN';
 
-const STAFF_PAGES = ['/students', '/fees', '/forms'];
+const STAFF_PAGES = ['/students', '/fees', '/forms', '/placements'];
 
 /** Where each role may go. The server enforces the same rules; this only keeps people off screens that would error. */
 const OPEN: Record<Role, string[]> = {
-  SUPERADMIN: ['/', '/students', '/fees', '/forms', '/content', '/incentives', '/accounts', '/audit', '/team'],
+  SUPERADMIN: ['/', '/students', '/fees', '/forms', '/placements', '/content', '/incentives', '/accounts', '/audit', '/team'],
   COUNSELLOR: STAFF_PAGES,
   TUTOR: STAFF_PAGES,
   MEDIA: ['/content'],
@@ -33,6 +33,7 @@ export const NAV: [string, string][] = [
   ['/students', 'Students'],
   ['/fees', 'Fee collection'],
   ['/forms', 'Forms'],
+  ['/placements', 'Placements'],
   ['/content', 'Content calendar'],
   ['/incentives', 'Incentives'],
   ['/accounts', 'Accounts'],
