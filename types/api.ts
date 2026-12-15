@@ -111,6 +111,28 @@ export interface ContentItem {
   link?: string;
 }
 
+export type PlacementKind = 'PERMANENT' | 'INTERNSHIP' | 'PART_TIME' | 'FREELANCE' | 'CONTRACT' | 'OTHER';
+export type PlacementStatus =
+  | 'LEAD' | 'CONTACTED' | 'CV_SENT' | 'INTERVIEW' | 'OFFERED' | 'PLACED' | 'ON_HOLD' | 'NOT_INTERESTED' | 'OTHER';
+
+export interface Placement {
+  _id: string;
+  companyName?: string;
+  location?: string;
+  contactedPerson?: string;
+  number?: string;
+  remarks?: string;
+  kind: PlacementKind;
+  /** Typed by the person when kind is OTHER. */
+  kindOther?: string;
+  status: PlacementStatus;
+  statusOther?: string;
+  package?: string;
+  requiredResources?: string;
+  designations?: string;
+  updatedAt?: string;
+}
+
 export type PlanKey = 'ONE_TIME' | 'INSTALLMENT' | 'ADVANCE' | 'DISCONTINUED' | 'OTHER';
 
 export interface PlanRow {
