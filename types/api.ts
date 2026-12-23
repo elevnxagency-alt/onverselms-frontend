@@ -32,6 +32,8 @@ export interface Payment {
 
 export interface Student {
   _id: string;
+  courseIds?: string[];
+  mode?: 'ONLINE' | 'OFFLINE';
   code: string;
   name: string;
   phone?: string;
@@ -370,4 +372,86 @@ export interface PublicForm {
   open: boolean;
   successMessage?: string;
   fields: FormField[];
+}
+
+export type VideoStatus = 'UPLOADING' | 'PROCESSING' | 'READY' | 'UPLOAD_FAILED' | 'ERROR';
+
+/** Something students copy while watching a video. */
+export interface Prompt {
+  title: string;
+  text: string;
+}
+
+/** What a Superadmin sees in Video management. */
+export interface Video {
+  _id: string;
+  prompts: Prompt[];
+  thumbnailUrl?: string;
+  courseIds: string[];
+  title: string;
+  description?: string;
+  status: VideoStatus;
+  /** Bunny's own code. 3 means it is transcoding and encodeProgress is meaningful. */
+  bunnyStatus?: number;
+  encodeProgress?: number;
+  durationSeconds?: number;
+  failureReason?: string;
+  fileName?: string;
+  sizeBytes?: number;
+  bunnyLibraryId: string;
+  bunnyVideoId: string;
+  createdAt: string;
+}
+
+/** What a student sees: viewing information only. */
+export interface StudentVideo {
+  _id: string;
+  title: string;
+  description?: string;
+  durationSeconds?: number;
+  createdAt: string;
+}
+
+export interface VideoPlayback {
+  /** Signed, short-lived Bunny embed URL. */
+  embedUrl: string;
+  expiresAt: string;
+}
+
+export interface Course {
+  _id: string;
+  title: string;
+  description?: string;
+  highlights?: { title: string; text?: string }[];
+}
+
+export interface Task {
+  _id: string;
+  title: string;
+  instructions: string;
+  rubric: string[];
+  passScore: number;
+  courseId: string;
+  studentIds: string[];
+  branch?: string;
+  dueDate?: string | null;
+  editable: boolean;
+}
+
+export interface TaskSubmission {
+  _id: string;
+  text?: string;
+  fileName?: string;
+  hasFile: boolean;
+  attempt: number;
+  submittedAt: string;
+  ai: { status: 'pending' | 'done' | 'error'; score?: number; feedback?: string };
+  review: { decision: 'APPROVED' | 'REDO'; score: number; feedback?: string; byName?: string } | null;
+}
+
+export interface TaskRow {
+  studentId: string;
+  name: string;
+  code: string;
+  submission: TaskSubmission | null;
 }

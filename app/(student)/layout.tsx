@@ -1,6 +1,7 @@
 'use client';
 import { ReactNode, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { api, session } from '@/lib/api';
 import { homeFor } from '@/lib/roles';
 import { MeContext } from '@/components/layout/MeContext';
@@ -13,6 +14,7 @@ export default function StudentLayout({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<User | null>(null);
   const [pw, setPw] = useState(false);
   const router = useRouter();
+  const path = usePathname();
 
   useEffect(() => {
     if (!session.get()) { router.replace('/login'); return; }
@@ -31,6 +33,10 @@ export default function StudentLayout({ children }: { children: ReactNode }) {
             <button onClick={() => { session.clear(); router.replace('/login'); }}>Sign out</button>
           </span>
         </div>
+        <nav className={css.tabs} aria-label="Student sections">
+          <Link href="/me" className={path === '/me' ? css.on : ''} aria-current={path === '/me' ? 'page' : undefined}>Fees</Link>
+          <Link href="/me/videos" className={path.startsWith('/me/videos') ? css.on : ''} aria-current={path.startsWith('/me/videos') ? 'page' : undefined}>Videos</Link>
+        </nav>
         {children}
       </div>
       {pw && <ChangePasswordModal onClose={() => setPw(false)} onDone={() => setPw(false)} />}
