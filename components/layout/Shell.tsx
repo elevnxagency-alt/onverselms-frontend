@@ -35,7 +35,7 @@ export default function Shell({ children }: { children: ReactNode }) {
 
   return (
     <MeContext.Provider value={me}>
-      <header className="nav glass">
+      <header className="nav side glass">
         <Link href={homeFor(me.role)} aria-label="Home" className="nav-logo"><Logo /></Link>
         <nav aria-label="Main">
           {navFor(me.role).map(([h, t]) => (

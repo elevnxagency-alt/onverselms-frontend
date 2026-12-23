@@ -2,6 +2,7 @@
 import { FormEvent, useState } from 'react';
 import { api, errMsg } from '@/lib/api';
 import { Field, Modal } from '@/components/ui';
+import CoursePicker from '@/components/courses/CoursePicker';
 import type { Student, StudentStatus } from '@/types/api';
 
 interface Props {
@@ -19,6 +20,7 @@ interface FormState {
   status: StudentStatus;
   statusNote: string;
   remark: string;
+  mode: 'ONLINE' | 'OFFLINE';
 }
 
 export default function StudentForm({ student, closers = [], onClose, onSaved }: Props) {
@@ -30,14 +32,16 @@ export default function StudentForm({ student, closers = [], onClose, onSaved }:
     status: student?.status ?? 'ACTIVE',
     statusNote: student?.statusNote ?? '',
     remark: student?.remark ?? '',
+    mode: student?.mode ?? 'ONLINE',
   });
+  const [courseIds, setCourseIds] = useState<string[]>(student?.courseIds ?? []);
   const [err, setErr] = useState('');
   const set = (k: keyof FormState) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
 
   async function save(e: FormEvent) {
     e.preventDefault();
     setErr('');
-    const body = { name: f.name, phone: f.phone, totalFee: Number(f.totalFee) || 0, closer: f.closer, status: f.status, statusNote: f.statusNote, remark: f.remark };
+    const body = { name: f.name, phone: f.phone, totalFee: Number(f.totalFee) || 0, closer: f.closer, status: f.status, statusNote: f.statusNote, remark: f.remark, mode: f.mode, courseIds };
     try {
       onSaved(await api<Student>(student ? `/students/${student._id}` : '/students', { method: student ? 'PATCH' : 'POST', body }));
     } catch (x) {
@@ -70,6 +74,13 @@ export default function StudentForm({ student, closers = [], onClose, onSaved }:
         {f.status !== 'ACTIVE' && (
           <Field label="Reason"><input value={f.statusNote} onChange={set('statusNote')} placeholder="Why is this student on hold or dropped?" /></Field>
         )}
+        <Field label="Class type">
+          <select value={f.mode} onChange={set('mode')}>
+            <option value="ONLINE">Online</option>
+            <option value="OFFLINE">Offline (also gets tasks)</option>
+          </select>
+        </Field>
+        <CoursePicker value={courseIds} onChange={setCourseIds} />
         <Field label="Remark"><textarea rows={2} value={f.remark} onChange={set('remark')} /></Field>
         <div className="actions">
           <button type="button" className="btn" onClick={onClose}>Cancel</button>
