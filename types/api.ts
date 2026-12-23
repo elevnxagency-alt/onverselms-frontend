@@ -423,6 +423,7 @@ export interface Course {
   title: string;
   description?: string;
   highlights?: { title: string; text?: string }[];
+  sheet?: { heading: string; prompts: { title: string; text: string }[] }[];
 }
 
 export interface Task {
