@@ -1,4 +1,5 @@
 'use client';
+import { readPromptSheet } from '@/lib/promptSheet';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { api, errMsg } from '@/lib/api';
 import { Empty, Field, Modal } from '@/components/ui';
@@ -58,7 +59,7 @@ export default function Courses() {
   async function save(e: FormEvent) {
     e.preventDefault();
     try {
-      await api(edit!._id ? `/courses/${edit!._id}` : '/courses', { method: edit!._id ? 'PATCH' : 'POST', body: { title: edit!.title, description: edit!.description, highlights: (edit!.highlights ?? []).map((h) => ({ title: h.title, text: h.text })) } });
+      await api(edit!._id ? `/courses/${edit!._id}` : '/courses', { method: edit!._id ? 'PATCH' : 'POST', body: { title: edit!.title, description: edit!.description, highlights: (edit!.highlights ?? []).map((h) => ({ title: h.title, text: h.text })), sheet: edit!.sheet } });
       setEdit(null); setErr(''); load();
     } catch (x) { setErr(errMsg(x)); }
   }
@@ -110,6 +111,26 @@ export default function Courses() {
               );
             })}
             {(edit.highlights?.length ?? 0) < 12 && <button type="button" className="btn btn-sm" onClick={() => setEdit({ ...edit, highlights: [...(edit.highlights ?? []), { title: '', text: '' }] })}>Add a card</button>}
+            <Field label="Prompt sheet PDF, shown beside this course’s videos">
+              <input type="file" accept="application/pdf,.pdf" onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (!file) return;
+                try {
+                  const found = await readPromptSheet(file);
+                  if (!found.length) return setErr('No prompts found in that PDF.');
+                  setErr('');
+                  setEdit((c) => c && { ...c, sheet: found.map((s) => ({ heading: `Video ${s.video}: ${s.heading}`, prompts: s.prompts })) });
+                } catch { setErr('That PDF could not be read.'); }
+              }} />
+            </Field>
+            {err && <p className="err" role="alert">{err}</p>}
+            {!!edit.sheet?.length && (
+              <div style={{ marginBottom: 16 }}>
+                <ul>{edit.sheet.map((s, i) => <li key={i}>{s.heading} ({s.prompts.length})</li>)}</ul>
+                <button type="button" className="btn btn-quiet btn-sm" onClick={() => setEdit({ ...edit, sheet: [] })}>Remove prompt sheet</button>
+              </div>
+            )}
             <div className="actions"><button type="button" className="btn" onClick={() => setEdit(null)}>Cancel</button><button className="btn btn-primary">Save</button></div>
           </form>
         </Modal>
