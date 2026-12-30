@@ -25,3 +25,25 @@ export const fileSize = (n?: number | null) => {
   if (n >= 1024 ** 2) return `${Math.round(n / 1024 ** 2)} MB`;
   return `${Math.max(1, Math.round(n / 1024))} KB`;
 };
+
+/** A frame from early in the file, used when no thumbnail was picked. null when the browser cannot read this format. */
+export const frameFrom = (file: File) =>
+  new Promise<Blob | null>((resolve) => {
+    const video = document.createElement('video');
+    const url = URL.createObjectURL(file);
+    const done = (b: Blob | null) => { clearTimeout(timer); URL.revokeObjectURL(url); resolve(b); };
+    const timer = setTimeout(() => done(null), 15000);
+    video.muted = true;
+    video.preload = 'auto';
+    video.onerror = () => done(null);
+    video.onloadedmetadata = () => { video.currentTime = Math.min(2, video.duration / 2 || 0); };
+    video.onseeked = () => {
+      if (!video.videoWidth) return done(null);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.min(1280, video.videoWidth);
+      canvas.height = Math.round((canvas.width * video.videoHeight) / video.videoWidth);
+      canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(done, 'image/jpeg', 0.85);
+    };
+    video.src = url;
+  });

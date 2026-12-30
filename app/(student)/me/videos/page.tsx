@@ -88,7 +88,10 @@ export default function VideosPage() {
         <ul className={css.vlist}>
           {videos.map((v) => (
             <li key={v._id} className={css.vitem}>
-              <div>
+              {(v as StudentVideo & { thumbnailUrl?: string }).thumbnailUrl && (
+                <img src={(v as StudentVideo & { thumbnailUrl?: string }).thumbnailUrl} alt="" loading="lazy" style={{ width: 120, flexShrink: 0, aspectRatio: '16/9', objectFit: 'cover', borderRadius: 8 }} />
+              )}
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <h3>{v.title}</h3>
                 {(v.description || v.durationSeconds) && <p>{[clock(v.durationSeconds), v.description].filter(Boolean).join('  ·  ')}</p>}
               </div>

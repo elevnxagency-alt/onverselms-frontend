@@ -2,7 +2,7 @@
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import { api, apiUpload, errMsg } from '@/lib/api';
 import { Field, Modal } from '@/components/ui';
-import { fileSize } from '@/lib/videos';
+import { fileSize, frameFrom } from '@/lib/videos';
 import CoursePicker from '@/components/courses/CoursePicker';
 import PromptEditor from './PromptEditor';
 import ThumbnailField from './ThumbnailField';
@@ -56,9 +56,10 @@ export default function VideoUploadModal({ onClose, onDone }: { onClose: () => v
       await apiUpload(`/videos/${created._id}/file`, file, { onProgress: setProgress, signal: abort.current.signal });
       // The video is safe by now, so a failed thumbnail must not delete it.
       let note = '';
-      if (thumb) {
+      const picture = thumb ?? (await frameFrom(file));
+      if (picture) {
         setPhase('finishing');
-        await apiUpload(`/videos/${created._id}/thumbnail`, thumb).catch((x) => { note = ` The thumbnail failed (${errMsg(x)}). Add it again with Edit.`; });
+        await apiUpload(`/videos/${created._id}/thumbnail`, picture).catch((x) => { note = ` The thumbnail failed (${errMsg(x)}). Add it again with Edit.`; });
       }
       onDone(`Uploaded. Bunny Stream is processing it now, and students on its courses will see it once it is ready.${note}`);
     } catch (x) {
