@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { api, errMsg } from '@/lib/api';
 import { Empty, Field, Modal } from '@/components/ui';
 import { Checks } from '@/components/courses/CoursePicker';
+import VideoOrderModal from '@/components/videos/VideoOrderModal';
 import type { Course, StudentRow, StudentsResponse, Video } from '@/types/api';
 
 /** One course: which videos and which students belong to it. */
@@ -52,6 +53,7 @@ export default function Courses() {
   const [rows, setRows] = useState<Course[] | null>(null);
   const [edit, setEdit] = useState<Partial<Course> | null>(null);
   const [members, setMembers] = useState<Course | null>(null);
+  const [ordering, setOrdering] = useState<Course | null>(null);
   const [err, setErr] = useState('');
   const load = useCallback(() => api<Course[]>('/courses').then(setRows).catch((x) => setErr(errMsg(x))), []);
   useEffect(() => { load(); }, [load]);
@@ -85,6 +87,7 @@ export default function Courses() {
                   <td><span className="who">{c.title}</span>{c.description && <span className="sub">{c.description}</span>}</td>
                   <td className="r">
                     <button className="btn btn-sm" onClick={() => setMembers(c)}>Videos and students</button>{' '}
+                    <button className="btn btn-sm" onClick={() => setOrdering(c)}>Reorder videos</button>{' '}
                     <button className="btn btn-quiet btn-sm" onClick={() => setEdit(c)}>Edit</button>{' '}
                     <button className="btn btn-quiet btn-sm" onClick={() => remove(c)}>Delete</button>
                   </td>
@@ -135,6 +138,7 @@ export default function Courses() {
           </form>
         </Modal>
       )}
+      {ordering && <VideoOrderModal courses={[ordering]} onClose={() => setOrdering(null)} onDone={() => setOrdering(null)} />}
       {members && <Members course={members} onClose={() => setMembers(null)} onSaved={() => setMembers(null)} />}
     </>
   );
