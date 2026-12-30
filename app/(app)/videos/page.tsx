@@ -6,12 +6,14 @@ import { VIDEO_BUSY, VIDEO_STATUS_LABEL, clock, fileSize } from '@/lib/videos';
 import { Empty } from '@/components/ui';
 import { useCourses } from '@/components/courses/CoursePicker';
 import VideoUploadModal from '@/components/videos/VideoUploadModal';
+import VideoOrderModal from '@/components/videos/VideoOrderModal';
 import VideoEditModal from '@/components/videos/VideoEditModal';
 import type { Video } from '@/types/api';
 
 export default function VideoManagement() {
   const [rows, setRows] = useState<Video[] | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [ordering, setOrdering] = useState(false);
   const [editing, setEditing] = useState<Video | null>(null);
   const [toast, setToast] = useState('');
   const courses = useCourses();
@@ -46,7 +48,10 @@ export default function VideoManagement() {
           <h1 className="h-page">Video management</h1>
           <p className="muted">Students watch only the videos of their own courses. Change a video’s courses on the Courses page.</p>
         </div>
-        <button className="btn btn-primary" onClick={() => setUploading(true)}>Upload video</button>
+        <div>
+          <button className="btn" onClick={() => setOrdering(true)}>Reorder videos</button>{' '}
+          <button className="btn btn-primary" onClick={() => setUploading(true)}>Upload video</button>
+        </div>
       </div>
       {toast && <p className="err" role="status">{toast}</p>}
 
@@ -84,6 +89,10 @@ export default function VideoManagement() {
 
       {editing && (
         <VideoEditModal video={editing} onClose={() => setEditing(null)} onDone={(m) => { setEditing(null); say(m); load(); }} />
+      )}
+
+      {ordering && (
+        <VideoOrderModal courses={courses} onClose={() => setOrdering(false)} onDone={(m) => { setOrdering(false); say(m); }} />
       )}
 
       {uploading && (
