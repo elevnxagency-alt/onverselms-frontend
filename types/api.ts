@@ -422,6 +422,7 @@ export interface Course {
   _id: string;
   title: string;
   description?: string;
+  imageUrl?: string;
   highlights?: { title: string; text?: string }[];
   sheet?: { heading: string; prompts: { title: string; text: string }[] }[];
 }

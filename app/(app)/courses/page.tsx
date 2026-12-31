@@ -1,9 +1,10 @@
 'use client';
 import { readPromptSheet } from '@/lib/promptSheet';
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { api, errMsg } from '@/lib/api';
+import { api, apiUpload, errMsg } from '@/lib/api';
 import { Empty, Field, Modal } from '@/components/ui';
 import { Checks } from '@/components/courses/CoursePicker';
+import ThumbnailField from '@/components/videos/ThumbnailField';
 import VideoOrderModal from '@/components/videos/VideoOrderModal';
 import type { Course, StudentRow, StudentsResponse, Video } from '@/types/api';
 
@@ -52,18 +53,26 @@ function Members({ course, onClose, onSaved }: { course: Course; onClose: () => 
 export default function Courses() {
   const [rows, setRows] = useState<Course[] | null>(null);
   const [edit, setEdit] = useState<Partial<Course> | null>(null);
+  const [image, setImage] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
   const [members, setMembers] = useState<Course | null>(null);
   const [ordering, setOrdering] = useState<Course | null>(null);
   const [err, setErr] = useState('');
   const load = useCallback(() => api<Course[]>('/courses').then(setRows).catch((x) => setErr(errMsg(x))), []);
   useEffect(() => { load(); }, [load]);
 
+  function open(c: Partial<Course>) { setImage(null); setErr(''); setEdit(c); }
   async function save(e: FormEvent) {
     e.preventDefault();
+    setBusy(true);
     try {
-      await api(edit!._id ? `/courses/${edit!._id}` : '/courses', { method: edit!._id ? 'PATCH' : 'POST', body: { title: edit!.title, description: edit!.description, highlights: (edit!.highlights ?? []).map((h) => ({ title: h.title, text: h.text })), sheet: edit!.sheet } });
+      const saved = await api<Course>(edit!._id ? `/courses/${edit!._id}` : '/courses', { method: edit!._id ? 'PATCH' : 'POST', body: { title: edit!.title, description: edit!.description, highlights: (edit!.highlights ?? []).map((h) => ({ title: h.title, text: h.text })), sheet: edit!.sheet } });
+      // Keep the new id, so trying again after a failed image upload edits this course instead of adding it twice.
+      if (!edit!._id) setEdit((c) => c && { ...c, _id: saved._id });
+      if (image) await apiUpload(`/courses/${saved._id}/image`, image);
       setEdit(null); setErr(''); load();
-    } catch (x) { setErr(errMsg(x)); }
+    } catch (x) { setErr(errMsg(x)); load(); }
+    setBusy(false);
   }
   async function remove(c: Course) {
     if (!window.confirm(`Delete the course "${c.title}"?`)) return;
@@ -74,7 +83,7 @@ export default function Courses() {
     <>
       <div className="bar-head">
         <div><h1 className="h-page">Courses</h1><p className="muted">A student sees only the videos and lessons of the courses they are on.</p></div>
-        <button className="btn btn-primary" onClick={() => setEdit({ title: '' })}>Add course</button>
+        <button className="btn btn-primary" onClick={() => open({ title: '' })}>Add course</button>
       </div>
       {err && <p className="err" role="alert">{err}</p>}
       {!rows ? null : rows.length === 0 ? <Empty>No courses yet.</Empty> : (
@@ -88,7 +97,7 @@ export default function Courses() {
                   <td className="r">
                     <button className="btn btn-sm" onClick={() => setMembers(c)}>Videos and students</button>{' '}
                     <button className="btn btn-sm" onClick={() => setOrdering(c)}>Reorder videos</button>{' '}
-                    <button className="btn btn-quiet btn-sm" onClick={() => setEdit(c)}>Edit</button>{' '}
+                    <button className="btn btn-quiet btn-sm" onClick={() => open(c)}>Edit</button>{' '}
                     <button className="btn btn-quiet btn-sm" onClick={() => remove(c)}>Delete</button>
                   </td>
                 </tr>
@@ -102,6 +111,7 @@ export default function Courses() {
           <form onSubmit={save}>
             <Field label="Title"><input required value={edit.title ?? ''} onChange={(e) => setEdit({ ...edit, title: e.target.value })} /></Field>
             <Field label="Description, optional"><textarea rows={3} value={edit.description ?? ''} onChange={(e) => setEdit({ ...edit, description: e.target.value })} /></Field>
+            <ThumbnailField label="Course image" current={edit.imageUrl} onPick={setImage} disabled={busy} />
             <p className="muted">Cards students see on their course page.</p>
             {(edit.highlights ?? []).map((h, i) => {
               const change = (patch: { title?: string; text?: string }) => setEdit({ ...edit, highlights: edit.highlights!.map((x, n) => (n === i ? { ...x, ...patch } : x)) });
@@ -134,7 +144,7 @@ export default function Courses() {
                 <button type="button" className="btn btn-quiet btn-sm" onClick={() => setEdit({ ...edit, sheet: [] })}>Remove prompt sheet</button>
               </div>
             )}
-            <div className="actions"><button type="button" className="btn" onClick={() => setEdit(null)}>Cancel</button><button className="btn btn-primary">Save</button></div>
+            <div className="actions"><button type="button" className="btn" onClick={() => setEdit(null)}>Cancel</button><button className="btn btn-primary" disabled={busy}>{busy ? 'Saving' : 'Save'}</button></div>
           </form>
         </Modal>
       )}
