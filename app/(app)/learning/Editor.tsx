@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { api as call } from '@/lib/api';
-import CoursePicker from '@/components/courses/CoursePicker';
 
 const box = '';
 const btn = 'btn btn-sm';
@@ -110,7 +109,6 @@ export default function Editor() {
           <button className="btn btn-quiet btn-sm" onClick={() => { setTopic(undefined); void run(loadTopics); }}>All topics</button>
           <Field label="Topic title" value={topic.title} set={(title) => setTopic({ ...topic, title })} />
           <Field label="Description" area value={topic.description} set={(description) => setTopic({ ...topic, description })} />
-          <CoursePicker value={topic.courseIds ?? []} onChange={(courseIds) => setTopic({ ...topic, courseIds })} />
           <label><input type="checkbox" checked={topic.published ?? false} onChange={(e) => setTopic({ ...topic, published: e.target.checked })} /> Published</label>
           <button className={btn} onClick={() => run(() => save('topics', topic))}>Save topic</button>
           <h2>Nodes</h2>
@@ -120,7 +118,7 @@ export default function Editor() {
       ) : (
         <>
           <h1 className="h-page">Roadmap lessons</h1>
-          <p className="muted">A topic shows to students once it is published and has a course.</p>
+          <p className="muted">A topic shows to every student once it is published.</p>
           {list('topics', topics, open)}
           <button className={btn} onClick={() => run(async () => { await save('topics', { title: 'New topic' }); await loadTopics(); })}>New topic</button>
         </>
